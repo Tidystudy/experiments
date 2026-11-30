@@ -1,0 +1,156 @@
+################ versions
+R version 4.4.2 (2024-10-31) -- "Pile of Leaves"
+jsonlite 1.9.0
+Python 3.12.3
+cryptography 41.0.7
+OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)
+
+################ compare-fetches
+== make_exports.py: write synthetic fetches in several forms
+geschrieben: 500 Faelle Basis, +37 neue, 4 fortgesetzt; Abruf 3: 2 Werte geaendert (id 13 23 ), 1 Fall geloescht (id 33 )
+
+== fallgleich.py: abruf1_limesurvey.csv against abruf2_json.json
+Datei-SHA256   A=2c682a2e4a737353  B=73cfde282d535928  -> verschieden
+Faelle         A=500  B=537  unveraendert=496  neu=37  fortgesetzt=4  geaendert=0  verschwunden=0
+Fall-Digest    A=ab34f38a66a09d79  B(nur alte Faelle)=b3bd530e431a4755
+URTEIL         GLEICH BIS AUF NEUE/FORTGESETZTE FAELLE
+
+== fallgleich.py: abruf1_limesurvey.csv against abruf2_dekomma_cp1252.tsv
+Datei-SHA256   A=2c682a2e4a737353  B=40a1875404ca69a2  -> verschieden
+Faelle         A=500  B=537  unveraendert=496  neu=37  fortgesetzt=4  geaendert=0  verschwunden=0
+Fall-Digest    A=ab34f38a66a09d79  B(nur alte Faelle)=b3bd530e431a4755
+URTEIL         GLEICH BIS AUF NEUE/FORTGESETZTE FAELLE
+
+== fallgleich.py: abruf1_limesurvey.csv against abruf2_dekomma_utf16_nfd.tsv
+Datei-SHA256   A=2c682a2e4a737353  B=a4468fcccf23c40f  -> verschieden
+Faelle         A=500  B=537  unveraendert=496  neu=37  fortgesetzt=4  geaendert=0  verschwunden=0
+Fall-Digest    A=ab34f38a66a09d79  B(nur alte Faelle)=b3bd530e431a4755
+URTEIL         GLEICH BIS AUF NEUE/FORTGESETZTE FAELLE
+
+== fallgleich.py: abruf1_limesurvey.csv against abruf3_manipuliert.json
+Datei-SHA256   A=2c682a2e4a737353  B=561f124364befbcd  -> verschieden
+Faelle         A=500  B=536  unveraendert=493  neu=37  fortgesetzt=4  geaendert=2  verschwunden=1
+Fall-Digest    A=ab34f38a66a09d79  B(nur alte Faelle)=1f55c6b71de356e2
+  geaendert    id=13: stimmung
+  geaendert    id=23: Q03
+  verschwunden id=33
+URTEIL         ABWEICHUNG IN ALTEN FAELLEN
+
+== r_roundtrip.R: read the first fetch in R and save it again, naively and carefully
+
+== fallgleich.py: abruf1_limesurvey.csv against abruf1_R_naiv.csv
+Datei-SHA256   A=2c682a2e4a737353  B=4e2ac79ea2d66cda  -> verschieden
+Faelle         A=500  B=500  unveraendert=453  neu=0  fortgesetzt=0  geaendert=47  verschwunden=0
+Fall-Digest    A=ab34f38a66a09d79  B(nur alte Faelle)=a7f7aabde2651c18
+  geaendert    id=11: plz
+  geaendert    id=116: plz
+  geaendert    id=13: plz
+  geaendert    id=145: plz
+  geaendert    id=150: plz
+URTEIL         ABWEICHUNG IN ALTEN FAELLEN
+
+== fallgleich.py: abruf1_limesurvey.csv against abruf1_R_sorgfaeltig.csv
+Datei-SHA256   A=2c682a2e4a737353  B=de60a89cb71d87ec  -> verschieden
+Faelle         A=500  B=500  unveraendert=500  neu=0  fortgesetzt=0  geaendert=0  verschwunden=0
+Fall-Digest    A=ab34f38a66a09d79  B(nur alte Faelle)=ab34f38a66a09d79
+URTEIL         GLEICH
+
+== stresstest.py: 300 second fetches with form changes only, 300 with one real change
+nur Form geaendert (n=300):  als gleich erkannt 300  Fehlalarm 0
+echte Aenderung    (n=300):  erkannt 300  uebersehen 0 {}
+
+################ timestamp-request
+== input files (synthetic)
+
+== openssl: reference request for blob.bin
+Using configuration from /usr/lib/ssl/openssl.cnf
+
+== tsq_literal.R: the same request from fixed bytes in base R
+Base-R-TSQ identisch mit openssl ts -query: TRUE 
+curl-Paket da: FALSE | POST in Base R (download.file) moeglich: nein, nur GET
+
+== tsq_tlv.R: a request for beleg.json, built field by field in base R, with a nonce
+TimeStampReq bytes: 69 
+-- openssl reads the request:
+Using configuration from /usr/lib/ssl/openssl.cnf
+Version: 1
+Hash Algorithm: sha256
+Message data:
+    0000 - 7b 82 7b c7 e7 ba 3a 41-8a ea 71 3c e4 b6 2c fc   {.{...:A..q<..,.
+    0010 - e1 57 96 b5 07 d4 1b ff-11 2c 5e 8a 28 8b 62 02   .W.......,^.(.b.
+Policy OID: unspecified
+Nonce: 0x0108272935919798
+Certificate required: yes
+Extensions:
+-- SHA-256 of beleg.json for comparison:
+7b827bc7e7ba3a418aea713ce4b62cfce15796b507d41bff112c5e8a288b6202  beleg.json
+
+== added check: a local test timestamp authority (tsa.cnf) answers both requests
+-- token for the request from tsq_literal.R:
+Using configuration from /usr/lib/ssl/openssl.cnf
+Verification: OK
+-- token for the request from tsq_tlv.R:
+Using configuration from /usr/lib/ssl/openssl.cnf
+Verification: OK
+
+################ part-proof
+== mk.R: build 5 files, a proof over all of them, and a published folder with 2
+[1] TRUE TRUE
+Beleg: 793 Bytes; veroeffentlicht: analysis.R beleg.json beleg.sig pub.pem sosci.csv 
+
+== verify.py: check the published folder
+Signatur: ok
+Wurzel aus Blaettern: ok
+analysis.R Datei=Beleg: True | im Stand enthalten: True
+data/sosci.csv Datei=Beleg: True | im Stand enthalten: True
+nicht offengelegt: 3 Dateien (nur Anzahl sichtbar)
+
+== added check: change the shared data file, then verify again
+Signatur: ok
+Wurzel aus Blaettern: ok
+analysis.R Datei=Beleg: True | im Stand enthalten: True
+data/sosci.csv Datei=Beleg: False | im Stand enthalten: False
+nicht offengelegt: 3 Dateien (nur Anzahl sichtbar)
+
+== added check: change the proof itself, then verify again
+Signatur: FALSCH
+(verify.py stopped with exit code 1)
+
+################ table-diff
+== make_data.R: write a synthetic survey file with 412 cases
+
+== test_diff.R: four cases for the table diff in csvdiff.R
+
+### Excel edit 
+List of 6
+ $ format             : chr "Format geändert: Trenner ','->';', Dezimal '.'->','"
+ $ key                : chr "id"
+ $ rows_removed       : chr [1:2] "P007" "P008"
+ $ rows_added         : chr "P999"
+ $ value_changes      :List of 1
+  ..$ age:'data.frame':	1 obs. of  3 variables:
+  .. ..$ id : chr "P005"
+  .. ..$ alt: chr "16"
+  .. ..$ neu: chr "19"
+ $ format_only_changes:List of 2
+  ..$ wellbeing: int 410
+  ..$ score    : int 410
+
+### reordered rows+cols, with key 
+List of 3
+ $ col_order: chr "Spaltenreihenfolge geändert"
+ $ key      : chr "id"
+ $ reordered: chr "Zeilen umsortiert"
+
+### no id column, shuffled + 1 value changed 
+List of 3
+ $ key          : chr "wellbeing"
+ $ reordered    : chr "Zeilen umsortiert"
+ $ value_changes:List of 1
+  ..$ age:'data.frame':	1 obs. of  3 variables:
+  .. ..$ id : chr "5.701239"
+  .. ..$ alt: chr "32"
+  .. ..$ neu: chr "99"
+
+float: text in file = 2.33333333333333 | identical after round trip: FALSE | diff: 3.108624e-15 
+sha256 of re-written unchanged data identical? TRUE 
